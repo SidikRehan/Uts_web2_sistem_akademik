@@ -30,7 +30,8 @@
 
         <div class="relative z-10 border-t border-indigo-700/50 pt-6">
             <p class="text-indigo-300 text-xs font-bold uppercase tracking-widest">Sistem Requirement by</p>
-            <p class="text-white font-bold mt-1">UTS Web 2 — UTB 2026</p>
+            <p class="text-white font-bold mt-1">UTS_Muhammad Sidik Rehan Pratama_23552011440
+            </p>
         </div>
     </div>
 
