@@ -11,10 +11,20 @@ class MatakuliahController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        // Mengambil data matakuliah beserta relasi 'jurusan'
-        $matakuliahs = Matakuliah::with('jurusan')->get();
+        // Menangkap input pencarian dari URL
+        $search = $request->input('search');
+
+        // Mengambil data matakuliah beserta relasi 'jurusan' + Fitur Pencarian (Bonus Poin)
+        $matakuliahs = Matakuliah::with('jurusan')
+            ->when($search, function ($query, $search) {
+                return $query->where('nama_matakuliah', 'like', "%{$search}%")
+                             ->orWhereHas('jurusan', function ($q) use ($search) {
+                                 $q->where('nama_jurusan', 'like', "%{$search}%");
+                             });
+            })
+            ->paginate(5)->withQueryString();
         
         return view('matakuliah.index', compact('matakuliahs'));
     }
@@ -29,6 +39,9 @@ class MatakuliahController extends Controller
         return view('matakuliah.create', compact('jurusans'));
     }
 
+    /**
+     * Store a newly created resource in storage.
+     */
     public function store(Request $request)
     {
         // Validasi input form (Bonus Poin)
@@ -53,7 +66,7 @@ class MatakuliahController extends Controller
      */
     public function show(string $id)
     {
-        //
+        // Biasanya tidak terlalu dipakai jika sudah ada halaman index
     }
 
     /**
@@ -61,7 +74,13 @@ class MatakuliahController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        // Mencari data matakuliah berdasarkan ID
+        $matakuliah = Matakuliah::findOrFail($id);
+        
+        // Mengambil semua data jurusan untuk dropdown pilihan di form edit
+        $jurusans = Jurusan::all();
+        
+        return view('matakuliah.edit', compact('matakuliah', 'jurusans'));
     }
 
     /**
@@ -69,7 +88,22 @@ class MatakuliahController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        // Validasi data baru
+        $request->validate([
+            'nama_matakuliah' => 'required|string|max:255',
+            'sks' => 'required|integer|min:1|max:6',
+            'id_jurusan' => 'required|exists:jurusans,id_jurusan',
+        ]);
+
+        // Mencari dan mengupdate data matakuliah
+        $matakuliah = Matakuliah::findOrFail($id);
+        $matakuliah->update([
+            'nama_matakuliah' => $request->nama_matakuliah,
+            'sks' => $request->sks,
+            'id_jurusan' => $request->id_jurusan,
+        ]);
+
+        return redirect()->route('matakuliah.index')->with('success', 'Data matakuliah berhasil diperbarui!');
     }
 
     /**
@@ -77,6 +111,10 @@ class MatakuliahController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        // Mencari data matakuliah lalu menghapusnya
+        $matakuliah = Matakuliah::findOrFail($id);
+        $matakuliah->delete();
+
+        return redirect()->route('matakuliah.index')->with('success', 'Data matakuliah berhasil dihapus!');
     }
 }

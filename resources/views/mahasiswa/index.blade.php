@@ -36,17 +36,32 @@
 <body>
     <div class="container py-5">
         
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
+        <div class="row align-items-center mb-4 gap-3 gap-md-0">
+            <div class="col-md-4">
                 <h2 class="fw-bold mb-0">Data Mahasiswa</h2>
                 <p class="text-muted mb-0">Manajemen database mahasiswa aktif</p>
             </div>
-            <div>
-                <a href="{{ url('/dashboard') }}" class="btn btn-outline-secondary me-2 btn-action">
+            
+            <div class="col-md-4">
+                <form action="{{ route('mahasiswa.index') }}" method="GET" class="d-flex w-100">
+                    <input type="text" name="search" class="form-control me-2" placeholder="Cari NIM, Nama, atau Jurusan..." value="{{ request('search') }}">
+                    <button type="submit" class="btn btn-outline-primary btn-action me-2 shadow-sm">
+                        <i class="bi bi-search"></i> Cari
+                    </button>
+                    @if(request('search'))
+                        <a href="{{ route('mahasiswa.index') }}" class="btn btn-outline-danger btn-action shadow-sm" title="Hapus Pencarian">
+                            <i class="bi bi-x-lg"></i>
+                        </a>
+                    @endif
+                </form>
+            </div>
+
+            <div class="col-md-4 text-md-end">
+                <a href="{{ url('/dashboard') }}" class="btn btn-outline-secondary me-2 btn-action shadow-sm">
                     <i class="bi bi-arrow-left me-1"></i> Kembali
                 </a>
                 <a href="{{ route('mahasiswa.create') }}" class="btn btn-primary shadow-sm btn-action">
-                    <i class="bi bi-person-plus-fill me-1"></i> Tambah Mahasiswa
+                    <i class="bi bi-person-plus-fill me-1"></i> Tambah Baru
                 </a>
             </div>
         </div>
@@ -103,15 +118,24 @@
                             <tr>
                                 <td colspan="5" class="text-center py-5 text-muted">
                                     <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
-                                        <i class="bi bi-people fs-1 text-secondary"></i>
+                                        <i class="bi bi-search fs-1 text-secondary"></i>
                                     </div>
-                                    <h5 class="fw-bold text-dark">Data Kosong</h5>
-                                    <p>Belum ada data mahasiswa yang terdaftar di sistem.</p>
+                                    
+                                    @if(request('search'))
+                                        <h5 class="fw-bold text-dark">Data Tidak Ditemukan</h5>
+                                        <p>Tidak ada Mahasiswa atau Jurusan yang cocok dengan kata kunci "<strong>{{ request('search') }}</strong>".</p>
+                                    @else
+                                        <h5 class="fw-bold text-dark">Data Kosong</h5>
+                                        <p>Belum ada data mahasiswa yang terdaftar di sistem.</p>
+                                    @endif
                                 </td>
                             </tr>
                             @endforelse
                         </tbody>
                     </table>
+                    <div class="mt-4">
+                        {{ $mahasiswas->links('pagination::bootstrap-5') }}
+                    </div>
                 </div>
             </div>
         </div>

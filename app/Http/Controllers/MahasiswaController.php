@@ -5,14 +5,23 @@ use App\Models\Mahasiswa; // Pastikan baris ini ada
 use App\Models\Jurusan;   // Pastikan baris ini ada
 use Illuminate\Http\Request;
 
-
 class MahasiswaController extends Controller
 {
-
-    public function index()
+    public function index(Request $request)
     {
-        // Mengambil data mahasiswa beserta relasi 'jurusan'-nya
-        $mahasiswas = Mahasiswa::with('jurusan')->get();
+        // Menangkap input pencarian dari URL
+        $search = $request->input('search');
+
+        // Mengambil data mahasiswa beserta relasi 'jurusan'-nya + Fitur Pencarian
+        $mahasiswas = Mahasiswa::with('jurusan')
+            ->when($search, function ($query, $search) {
+                return $query->where('nama', 'like', "%{$search}%")
+                             ->orWhere('nim', 'like', "%{$search}%") // Pencarian berdasarkan NIM
+                             ->orWhereHas('jurusan', function ($q) use ($search) {
+                                 $q->where('nama_jurusan', 'like', "%{$search}%"); // Pencarian berdasarkan Jurusan
+                             });
+            })
+            ->paginate(5)->withQueryString();
         
         return view('mahasiswa.index', compact('mahasiswas'));
     }
@@ -42,6 +51,7 @@ class MahasiswaController extends Controller
 
         return redirect()->route('mahasiswa.index')->with('success', 'Data mahasiswa berhasil ditambahkan!');
     }
+
     /**
      * Display the specified resource.
      */
