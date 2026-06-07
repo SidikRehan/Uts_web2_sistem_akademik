@@ -37,7 +37,7 @@
     <div class="container py-5">
         
         <div class="row align-items-center mb-4 gap-3 gap-md-0">
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <h2 class="fw-bold mb-0">Data Mahasiswa</h2>
                 <p class="text-muted mb-0">Manajemen database mahasiswa aktif</p>
             </div>
@@ -56,9 +56,15 @@
                 </form>
             </div>
 
-            <div class="col-md-4 text-md-end">
-                <a href="{{ url('/dashboard') }}" class="btn btn-outline-secondary me-2 btn-action shadow-sm">
-                    <i class="bi bi-arrow-left me-1"></i> Kembali
+            <div class="col-md-5 text-md-end">
+                <a href="{{ url('/dashboard') }}" class="btn btn-outline-secondary btn-action shadow-sm me-1">
+                    <i class="bi bi-arrow-left mt-1"></i> Kembali
+                </a>
+                <a href="{{ route('mahasiswa.print') }}" target="_blank" class="btn btn-outline-danger btn-sm shadow-sm me-2">
+                    <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF
+                </a>
+                <a href="{{ route('mahasiswa.export-excel') }}" target="_blank" class="btn btn-outline-success btn-sm shadow-sm">
+                    <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
                 </a>
                 <a href="{{ route('mahasiswa.create') }}" class="btn btn-primary shadow-sm btn-action">
                     <i class="bi bi-person-plus-fill me-1"></i> Tambah Baru
@@ -133,6 +139,7 @@
                             @endforelse
                         </tbody>
                     </table>
+
                     <div class="mt-4">
                         {{ $mahasiswas->links('pagination::bootstrap-5') }}
                     </div>

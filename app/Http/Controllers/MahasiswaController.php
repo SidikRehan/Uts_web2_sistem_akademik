@@ -101,4 +101,63 @@ class MahasiswaController extends Controller
 
         return redirect()->route('mahasiswa.index')->with('success', 'Data mahasiswa berhasil dihapus!');
     }
+
+    public function exportCsv()
+    {
+        $fileName = 'Mahasiswa.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $fileName .'"',
+        ];
+
+        $callback = function (){
+            $file = fopen('php://output', 'w');
+
+            //Tambahan BOM agar karakter UTF-8 terbaca baik di exel 
+            fprintf($file,chr(0xEF) . chr(0xBB) . chr(0xBF));
+
+            //header kolom 
+            fputcsv($file,[
+                'ID',
+                'NIM',
+                'NAMA',
+                'Jurusan'
+            ],':');
+
+            $mahasiswa = Mahasiswa::with('Jurusan')->get();
+
+            foreach($mahasiswa as $item){
+                fputcsv($file,[
+                    $item->id,
+                    $item->nim,
+                    $item->nama,
+                    $item->jurusan->nama_jurusan ?? '-',
+                ],';');
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback,200,$headers);
+    }
+
+    //Print PDF 
+    public function print()
+    {
+        $mahasiswa = Mahasiswa::with('Jurusan')->get();
+
+        return view('mahasiswa.print', compact('mahasiswa'));
+
+    }
+
+    // Print exel 
+    public function exportExcel()
+    {
+        $mahasiswa = Mahasiswa::with('jurusan')->get();
+        return response()
+        ->view('mahasiswa.excel', compact('mahasiswa')) // Pastikan nama file blade-nya juga disesuaikan jika perlu
+        ->header('Content-Type', 'application/vnd.ms-excel') // Perbaikan typo ms-excel
+        ->header('Content-Disposition', 'attachment; filename=mahasiswa.xls');
+    }
 }

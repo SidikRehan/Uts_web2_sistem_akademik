@@ -7,7 +7,6 @@ use App\Http\Controllers\JurusanController;
 use App\Http\Controllers\MatakuliahController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 
-
 Route::get('/', function () {
     return redirect()->route('login');
 });
@@ -22,29 +21,20 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-// Route CRUD yang diamankan dengan middleware auth
+// SEMUA ROUTE UTAMA YANG MEMBUTUHKAN LOGIN
 Route::middleware('auth')->group(function () {
-    Route::resource('jurusan', JurusanController::class);
-});
-
-Route::middleware('auth')->group(function () {
-    Route::resource('jurusan', JurusanController::class);
-    Route::resource('mahasiswa', MahasiswaController::class); // Tambahkan baris ini
-});
-
-Route::middleware('auth')->group(function () {
-    Route::resource('jurusan', JurusanController::class);
-    Route::resource('mahasiswa', MahasiswaController::class);
-    Route::resource('matakuliah', MatakuliahController::class); // Tambahkan baris ini
-});
-
-Route::middleware('auth')->group(function () {
-    // Rute CRUD Master Data
+    
+    // === ROUTE EKSPOR DATA (Wajib ditaruh di atas Resource Mahasiswa) ===
+    Route::get('mahasiswa/print', [MahasiswaController::class, 'print'])->name('mahasiswa.print');
+    Route::get('mahasiswa/export-csv', [MahasiswaController::class, 'exportCsv'])->name('mahasiswa.export-csv');
+    Route::get('mahasiswa/export-excel', [MahasiswaController::class, 'exportExcel'])->name('mahasiswa.export-excel');
+    
+    // === Rute Master Data CRUD ===
     Route::resource('jurusan', JurusanController::class);
     Route::resource('mahasiswa', MahasiswaController::class);
     Route::resource('matakuliah', MatakuliahController::class);
     
-    // RUTE BARU: Pendaftaran Admin Baru (Hanya bisa diakses jika sudah login)
+    // === Rute Pendaftaran Admin Baru ===
     Route::get('register', [RegisteredUserController::class, 'create'])->name('register');
     Route::post('register', [RegisteredUserController::class, 'store']);
 });
